@@ -11,9 +11,9 @@
 
 ## 0. 一句话结论
 
-**Windows SDK 10.0.26100.0 已完整安装在本机 `E:\Windows Kits\10\`，注册表正确注册，MSVC 能正常调用其头文件与库。**
+**Windows SDK 10.0.26100.0 已完整安装在本机 Windows Kits 目录，注册表正确注册，MSVC 能正常调用其头文件与库。**
 
-之前的「缺失」判断是一次**路径误判**：SDK 装在 E 盘，而查检脚本只看了 C 盘默认路径 `C:\Program Files (x86)\Windows Kits\10\`——该目录确实只有 `UnionMetadata` 一个空壳，看起来像「只剩元数据」，实际是**另一个不完整的残留目录**。
+之前的「缺失」判断是一次**路径误判**：SDK 装在非默认盘符，而查检脚本只看了默认安装路径 `C:\Program Files (x86)\Windows Kits\10\`——该目录确实只有 `UnionMetadata` 一个空壳，看起来像「只剩元数据」，实际是**另一个不完整的残留目录**。
 
 **因此：不需要、也不建议重装 SDK。**
 
@@ -27,7 +27,7 @@
 
 ```
 实例: Visual Studio Community 2026
-路径: E:\Microsoft Visual Studio\18\Community
+路径: <Visual Studio 安装目录>
 版本: 18.12.12412.261   完整: True
 已装组件总数: 676
 ```
@@ -53,7 +53,7 @@ C:\Program Files (x86)\Windows Kits\10\
 ### 1.3 第三步：换盘符查找 —— 找到了
 
 ```text
-E:\Windows Kits\10\
+<Windows Kits 安装目录>\
 ├── Include/          3644 个 .h
 ├── Lib/              1374 个 .lib
 ├── Redist/           94 个运行时 .dll
@@ -68,8 +68,8 @@ E:\Windows Kits\10\
 
 ```
 HKLM\SOFTWARE\Microsoft\Windows Kits\Installed Roots
-  KitsRoot10 = E:\Windows Kits\10\
-  WindowsDebuggersRoot10 = E:\Windows Kits\10\Debuggers\
+  KitsRoot10 = <Windows Kits 安装目录>\
+  WindowsDebuggersRoot10 = <Windows Kits 安装目录>\Debuggers\
 ```
 
 注册表指向 E 盘，与磁盘实况一致。**系统认为 SDK 在 E 盘，文件确实在 E 盘，没有矛盾。**
@@ -78,8 +78,8 @@ HKLM\SOFTWARE\Microsoft\Windows Kits\Installed Roots
 
 | 组件 | 路径 | 状态 |
 |---|---|---|
-| `stdio.h`（ucrt） | `E:\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h` | ✅ |
-| `windows.h`（um） | `E:\Windows Kits\10\Include\10.0.26100.0\um\windows.h` | ✅ |
+| `stdio.h`（ucrt） | `<Windows Kits 安装目录>\Include\10.0.26100.0\ucrt\stdio.h` | ✅ |
+| `windows.h`（um） | `<Windows Kits 安装目录>\Include\10.0.26100.0\um\windows.h` | ✅ |
 | shared 头文件 | `...\Include\10.0.26100.0\shared\` | ✅ |
 | `ucrt.lib` | `...\Lib\10.0.26100.0\ucrt\x64\` | ✅ |
 | `kernel32.lib` | `...\Lib\10.0.26100.0\um\x64\` | ✅ |
@@ -132,7 +132,7 @@ kernel32 API OK: GetTickCount64=1181042281
 
 | 时间点 | 判断 | 错因 |
 |---|---|---|
-| 早前 | 「本机无 MSVC Build Tools」 | 查的是 `C:\Program Files (x86)\Microsoft Visual Studio`，该目录只有 `Installer` 与空的 `18` 目录；**实际装在 E 盘** |
+| 早前 | 「本机无 MSVC Build Tools」 | 查的是默认安装目录，该目录只有 `Installer` 与空版本目录；**实际装在非默认盘符** |
 | 早前 | 「Windows SDK 缺失，只有 UnionMetadata」 | 查的是 C 盘默认路径；**实际装在 E 盘，且 C 盘那个目录是历史残留的空壳** |
 | 上一轮 | 「Windows SDK 缺失，但 rusqlite 仍能编译，影响面小于预期」 | 结论方向对（不影响），但**原因判断错了**——不是「缺 SDK 也能编译」，而是「SDK 在 E 盘，cc crate 通过注册表找到了它」 |
 
@@ -147,7 +147,7 @@ kernel32 API OK: GetTickCount64=1181042281
 | 理由 | 依据 |
 |---|---|
 | SDK 文件完整 | 3644 头文件 / 1374 库 / 94 Redist DLL / 2.1 GB |
-| 注册表指向正确 | `KitsRoot10 = E:\Windows Kits\10\` |
+| 注册表指向正确 | `KitsRoot10 = <Windows Kits 安装目录>\` |
 | 编译实测通过 | MSVC 编译 + 链接 + 运行三段全过 |
 | 重装风险 | 覆盖式安装可能破坏当前可用状态，且需管理员权限与长时间下载 |
 
@@ -159,8 +159,8 @@ kernel32 API OK: GetTickCount64=1181042281
 
 ```bash
 # scripts/msvc_env.sh
-VC="E:\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025"
-SDK="E:\Windows Kits\10"
+VC="<Visual Studio 安装目录>\VC\Tools\MSVC\<版本号>"
+SDK="<Windows Kits 安装目录>"
 VER="10.0.26100.0"
 
 export PATH="$VC/bin/Hostx64/x64:$SDK/bin/$VER/x64:$PATH"
@@ -171,7 +171,7 @@ export LIBPATH="$VC/lib/x64"
 
 **对 Rust MSVC target 的影响**：rustc 的 msvc target 在编译 C 依赖时通过 `cc` crate 查找 MSVC，它读的是注册表 `KitsRoot10` 与 `vcvars` 环境——**由于注册表正确，MSVC target 天然可用**（这解释了为什么 `rusqlite` bundled 能编译通过）。
 
-**对 Tauri 打包的影响**：Tauri 打包器（`tauri-cli` → `wix`/`nsis`）同样走 MSVC，依赖 SDK 头文件与 `rc.exe`/`mt.exe` 工具——都在 `E:\Windows Kits\10\bin\10.0.26100.0\x64\` 下，已确认存在（698 个工具文件）。
+**对 Tauri 打包的影响**：Tauri 打包器（`tauri-cli` → `wix`/`nsis`）同样走 MSVC，依赖 SDK 头文件与 `rc.exe`/`mt.exe` 工具——都在 `<Windows Kits 安装目录>\bin\10.0.26100.0\x64\` 下，已确认存在（698 个工具文件）。
 
 ---
 
@@ -194,12 +194,12 @@ export LIBPATH="$VC/lib/x64"
 
 | 位置 | 错误表述 | 修正为 |
 |---|---|---|
-| `prompts/_rules.md` X-2 相关记忆 | 「Windows SDK 缺失」 | **SDK 完整，位于 `E:\Windows Kits\10`** |
+| `prompts/_rules.md` X-2 相关记忆 | 「Windows SDK 缺失」 | **SDK 完整，位于 `<Windows Kits 安装目录>`** |
 | `prompts/P0b-native.md` | 未提 MSVC 路径 | 补 MSVC 与 SDK 的实际路径 |
 | `.cursor/rules/15-native-layer.mdc` | 「本机 Windows SDK 缺失」 | 改为「SDK 在 E 盘，注册表 `KitsRoot10` 已正确指向」 |
 | `docs/实施计划.md` T-0.1 | 「Windows SDK 缺失，但 rusqlite 仍能编译」 | 改为「SDK 完整；此前误判源于只查 C 盘默认路径」 |
 | 本机 skill `windows-rust-missing-sdk-gnu` | 描述的「SDK 缺失」场景 | **本机不适用**（SDK 在 E 盘且注册表正确），该 skill 保留作其他机器的备用 |
-| `.cursor/rules/15-native-layer.mdc` | 「本机 Windows SDK 缺失」 | 改为「SDK 完整位于 `E:\Windows Kits\10\`，C 盘那个是历史残留空壳」 |
+| `.cursor/rules/15-native-layer.mdc` | 「本机 Windows SDK 缺失」 | 改为「SDK 完整位于 `<Windows Kits 安装目录>\`，C 盘那个是历史残留空壳」 |
 
 ---
 
@@ -229,8 +229,8 @@ export LIBPATH="$VC/lib/x64"
 Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots" | Select KitsRoot10
 
 # SDK 完整性
-Get-ChildItem "E:\Windows Kits\10\Include\10.0.26100.0" -Recurse -Filter *.h | Measure-Object
-Get-ChildItem "E:\Windows Kits\10\Lib\10.0.26100.0" -Recurse -Filter *.lib | Measure-Object
+Get-ChildItem "<Windows Kits 安装目录>\Include\10.0.26100.0" -Recurse -Filter *.h | Measure-Object
+Get-ChildItem "<Windows Kits 安装目录>\Lib\10.0.26100.0" -Recurse -Filter *.lib | Measure-Object
 
 # 编译验证（临时目录，已清理）
 $env:INCLUDE = "$vc\include;$sdk\Include\$ver\ucrt;$sdk\Include\$ver\um;..."

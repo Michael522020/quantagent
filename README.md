@@ -9,6 +9,22 @@
 | 技术栈 | Rust 内核 + Tauri 2 桌面壳 + React/TypeScript 前端 + SQLite |
 | 数据源 | `westock` CLI（腾讯自选股数据接口），随包分发 |
 | 一期范围 | 研究 + 回测 + 模拟盘（实盘接口预留，不实现） |
+| 许可协议 | MIT |
+
+---
+
+## 下载安装
+
+前往 **[Releases 页面](https://github.com/Michael522020/quantagent/releases)** 下载 v0.1.0：
+
+| 安装包 | 体积 | 说明 |
+|---|---|---|
+| `QuantAgent-0.1.0-x64-setup.exe` | 2.87 MiB | 推荐。NSIS 向导，中文/English 可选，免管理员权限 |
+| `QuantAgent-0.1.0-x64_zh-CN.msi` | 4.02 MiB | Windows Installer 标准向导（简体中文） |
+
+两种安装包功能一致，任选其一。Windows 11 自带 WebView2 运行时，无需另行安装。
+
+> 安装包未做代码签名，首次运行 SmartScreen 可能提示"未知发布者"，选择「更多信息 → 仍要运行」即可。
 
 ---
 
@@ -388,7 +404,7 @@ C++ 数值内核在 Windows 上走 MSVC 全链路，构建前必须先初始化 
 
 ```bat
 cd /d <项目根目录>
-call "E://Microsoft Visual Studio//18//Community//VC//Auxiliary//Build//vcvars64.bat"
+call "<VS 安装目录>\VC\Auxiliary\Build\vcvars64.bat"
 cargo test
 cargo build -p quantagent-cli
 npx tauri build
@@ -399,6 +415,18 @@ npx tauri build
 - CLI：`target/debug/quantagent.exe`（`--release` 则为 `target/release/`）
 - 桌面安装包：`src-tauri/target/release/bundle/msi/*.msi`、`src-tauri/target/release/bundle/nsis/*-setup.exe`
 - 首次打包会自动下载 WiX / NSIS 工具链，需可访问外网
+
+安装包体积与启动耗时（v0.1.0 实测）：
+
+| 指标 | 数值 |
+|---|---|
+| NSIS 安装包 | 2.87 MiB |
+| MSI 安装包 | 4.02 MiB |
+| 免安装主程序 | 10.70 MiB |
+| 原生主窗口出现 | 48 ~ 157 ms |
+| 前端加载收敛 | 约 9.2 s（含 WebView2 首次初始化与后端数据加载） |
+
+复现启动耗时测量：`powershell -ExecutionPolicy Bypass -File scripts\measure_startup.ps1`
 
 图标由 `python scripts/make_icon.py` 生成 1024×1024 源图，再经 `npx tauri icon build/icon-src.png -o src-tauri/icons` 生成全套尺寸。
 

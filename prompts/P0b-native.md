@@ -41,7 +41,7 @@
 >
 > - Rust 用 **GNU toolchain**（`stable-x86_64-pc-windows-gnu`），与 MSYS2 的 `x86_64-w64-mingw32-g++` ABI 一致。
 > - C++ 运行时须**静态链接**：`-l static=stdc++ -l static=gcc -l static=gcc_eh`。
-> - MSVC 在 `E:\Microsoft Visual Studio\18\Community`（不在 C 盘默认路径），本项目 C/C++ 层**不用 MSVC**，但 Tauri 打包会用。
+> - MSVC 在 `<Visual Studio 安装目录>\18\Community`（不在 C 盘默认路径），本项目 C/C++ 层**不用 MSVC**，但 Tauri 打包会用。
 
 **目录结构**（按 `docs/PRD.md` §19.2）：
 

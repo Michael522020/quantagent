@@ -85,7 +85,7 @@ fn gnu_lib_dirs() -> Vec<PathBuf> {
     }
 
     // 2) 常见安装位置兜底
-    for candidate in ["E:/msys2/mingw64/lib", "C:/msys64/mingw64/lib"] {
+    for candidate in ["E:/msys2/mingw64/lib", "C:/msys64/mingw64/lib", "C:/Program Files/msys64/mingw64/lib"] {
         let p = PathBuf::from(candidate);
         if p.join("libstdc++.a").exists() {
             dirs.push(p);

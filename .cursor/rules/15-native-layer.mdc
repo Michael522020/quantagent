@@ -76,13 +76,13 @@ cmake .. -G "MinGW Makefiles" \
 
 - Rust 侧用 `stable-x86_64-pc-windows-gnu` toolchain，与 MSYS2 的 `x86_64-w64-mingw32-g++` ABI 一致。
 - 链接参数：`-l static=stdc++ -l static=gcc -l static=gcc_eh`（静态化 C++ 运行时）。
-- MSVC 实际位于 `E:\Microsoft Visual Studio\18\Community`（**不在 C 盘默认路径**），查路径用 `vswhere.exe`。
-- **Windows SDK 完整位于 `E:\Windows Kits\10\`**（注册表 `KitsRoot10` 已指向该路径）。
-  ⚠️ C 盘默认路径 `C:\Program Files (x86)\Windows Kits\10\` **只剩历史残留的空壳目录**（仅 `UnionMetadata`）——**不要据此判断 SDK 缺失**，也不要在 C 盘再装一份。详见 `docs/research/WindowsSDK缺失诊断报告.md`。
+- MSVC 实际位于 Visual Studio 安装目录（**未必在 C 盘默认路径**），查路径用 `vswhere.exe`。
+- **Windows SDK 完整位于 Windows Kits 目录**（注册表 `KitsRoot10` 已指向该路径）。
+  ⚠️ 默认安装路径 `C:\Program Files (x86)\Windows Kits\10\` **只剩历史残留的空壳目录**（仅 `UnionMetadata`）——**不要据此判断 SDK 缺失**，也不要在 C 盘再装一份。详见 `docs/research/WindowsSDK缺失诊断报告.md`。
 - 用 MSVC 编译时须手工构造 INCLUDE/LIB/PATH（等价 `vcvars64.bat`）：
   ```
-  VC=E:\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025
-  SDK=E:\Windows Kits\10 ; VER=10.0.26100.0
+  VC=<VS 安装目录>\VC\Tools\MSVC\<版本号>
+  SDK=<Windows Kits 安装目录> ; VER=10.0.26100.0
   INCLUDE=$VC\include;$SDK\Include\$VER\ucrt;$SDK\Include\$VER\um;$SDK\Include\$VER\shared
   LIB=$VC\lib\x64;$SDK\Lib\$VER\ucrt\x64;$SDK\Lib\$VER\um\x64
   ```
