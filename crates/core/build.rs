@@ -163,6 +163,74 @@ fn locate_cmake() -> String {
     );
 }
 
+/// 定位 nmake.exe（MSVC NMake 生成器所需）。
+///
+/// 与 locate_cmake 同思路：PATH 优先，其次常见安装目录。
+/// 找不到时返回 None —— 交由 CMake 自行探测，不直接失败
+/// （某些环境用 Visual Studio 生成器而非 NMake）。
+#[cfg(windows)]
+fn locate_nmake() -> Option<PathBuf> {
+    if let Ok(p) = env::var("CMAKE_MAKE_PROGRAM") {
+        let p = PathBuf::from(p);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    if let Ok(path) = env::var("PATH") {
+        for dir in path.split(';') {
+            if dir.is_empty() {
+                continue;
+            }
+            let cand = PathBuf::from(dir).join("nmake.exe");
+            if cand.exists() {
+                return Some(cand);
+            }
+        }
+    }
+    // Visual Studio 安装目录下的 nmake（vcvars64 会把它加入 PATH，
+    // 但若 PATH 未正确传入，仍可在此兜底）。
+    // 安装布局有两种常见形态：
+    //   <盘>/Program Files/Microsoft Visual Studio/<版本>/<版本号>/...
+    //   <盘>/Microsoft Visual Studio/<版本>/<版本号>/...        （自定义安装根）
+    for drive in ["C", "D", "E"] {
+        let roots = [
+            PathBuf::from(format!("{drive}:/Program Files/Microsoft Visual Studio")),
+            PathBuf::from(format!("{drive}:/Microsoft Visual Studio")),
+        ];
+        for vs_root in roots {
+            if !vs_root.is_dir() {
+                continue;
+            }
+            if let Ok(vers) = std::fs::read_dir(&vs_root) {
+                for v in vers.flatten() {
+                    // 版本目录 → 版本号目录（如 18）→ 版本号（Community/Enterprise/…）
+                    let version_dir = v.path();
+                    if !version_dir.is_dir() {
+                        continue;
+                    }
+                    if let Ok(editions) = std::fs::read_dir(&version_dir) {
+                        for e in editions.flatten() {
+                            let tools = e.path().join("VC/Tools/MSVC");
+                            if !tools.is_dir() {
+                                continue;
+                            }
+                            if let Ok(tvs) = std::fs::read_dir(&tools) {
+                                for tv in tvs.flatten() {
+                                    let cand = tv.path().join("bin/Hostx64/x64/nmake.exe");
+                                    if cand.exists() {
+                                        return Some(cand);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
 fn main() {
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let native_dir = manifest_dir
@@ -200,6 +268,16 @@ fn main() {
             }
             if env::var("CMAKE_CXX_COMPILER").is_err() {
                 cfg.arg("-DCMAKE_CXX_COMPILER=g++");
+            }
+        } else {
+            // NMake 生成器需要找到 nmake.exe。CMake 默认从 PATH 探测，
+            // 但当 PATH 中存在多个 CMake / 工具链、或 nmake 位于带空格的路径下时，
+            // 探测会失败（"Running 'nmake' '-?' failed with: no such file or directory"）。
+            // 显式指定可消除这一不确定性。
+            if env::var("CMAKE_MAKE_PROGRAM").is_err() {
+                if let Some(nmake) = locate_nmake() {
+                    cfg.arg(format!("-DCMAKE_MAKE_PROGRAM={}", nmake.display()));
+                }
             }
         }
     }
