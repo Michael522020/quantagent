@@ -75,23 +75,32 @@ jobs:
             -find "VC\Auxiliary\Build\vcvars64.bat" | Select-Object -First 1
           if (-not $vcvars) { throw "vswhere 未找到 vcvars64.bat" }
           "vcvars64: $vcvars" | Out-Host
-          cmd /c "`"$vcvars`" && set" | Out-Null
-          # 把 vcvars64 的环境变量导入当前 job 后续步骤
-          $envDump = cmd /c "`"$vcvars`" && set"
+
+          # 关键：vcvars64.bat 必须用 cmd /c "call" 执行（它内部是批处理），
+          # 再把导出的环境变量（含 PATH / INCLUDE / LIB）写回当前 PowerShell 进程。
+          $envDump = cmd /c "call `"$vcvars`" >nul && set"
+          $vars = @{}
           foreach ($line in $envDump) {
-            if ($line -match '^([^=]+)=(.*)$') {
-              Set-Item -Path "env:$($matches[1])" -Value $matches[2]
+            $idx = $line.IndexOf('=')
+            if ($idx -gt 0) { $vars[$line.Substring(0, $idx)] = $line.Substring($idx + 1) }
+          }
+          # 先记下原 PATH，避免被覆盖
+          $oldPath = $env:PATH
+          foreach ($k in $vars.Keys) {
+            if ($k -eq 'PATH') {
+              $env:PATH = "$($vars[$k]);$oldPath"
+            } else {
+              Set-Item -Path "env:$k" -Value $vars[$k]
             }
           }
-          where.exe cl.exe
-          cl.exe 2>&1 | Select-Object -First 1
+          $env:PATH = "$($vars['PATH']);$oldPath"
 
-      - name: 确认 CMake 与 NMake / Verify CMake and NMake
-        shell: pwsh
-        run: |
-          cmake --version
-          where.exe nmake.exe
-          nmake /? 2>&1 | Select-Object -First 1
+          "--- 工具链检查 ---" | Out-Host
+          where.exe cl.exe | Out-Host
+          where.exe nmake.exe | Out-Host
+          where.exe cmake.exe | Out-Host
+          cl.exe 2>&1 | Select-Object -First 1 | Out-Host
+          nmake /? 2>&1 | Select-Object -First 1 | Out-Host
 
       - name: 格式化检查 / Format check
         continue-on-error: true
