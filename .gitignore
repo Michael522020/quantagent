@@ -1,0 +1,35 @@
+# ===== Rust / Cargo 构建产物 =====
+target/
+src-tauri/target/
+**/target/
+
+# ===== 前端构建产物 =====
+node_modules/
+dist/
+build/
+dist-check/
+
+# ===== 本地验证与调试产物 =====
+.qa-verify/
+.rustsetup/
+.workbuddy/
+*.log
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+
+# ===== 系统与编辑器 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# ===== Python 临时 =====
+__pycache__/
+*.pyc
+.venv/
+*.tmp.md

@@ -1,0 +1,15 @@
+# ============================================================
+# 工具链统一配置（CONTRACT.md §1.3 M-10）
+# ============================================================
+# 全链路统一到 MSVC：
+#   - Tauri 桌面壳是 Windows GUI 应用，MSVC 是官方一等公民支持；
+#   - tauri-build 的 embed-resource 按 host 编译，只有 MSVC host 才能
+#     正确用 rc.exe 生成 MSVC 格式资源并交给 MSVC 链接器；
+#   - native C/C++ 层由 build.rs 按 target_env 切换 CMake 生成器，
+#     MSVC 下用 NMake + cl.exe 编译，产物同为 MSVC ABI。
+#
+# 结果：Rust(host/target) + native C++ + 资源文件 全部 MSVC ABI 一致。
+
+# build.rs 通过 CMAKE_BIN 定位 CMake；固化绝对路径避免依赖各终端 PATH 差异。
+[env]
+CMAKE_BIN = "C:/tools/cmake-3.31.6-windows-x86_64/bin/cmake.exe"

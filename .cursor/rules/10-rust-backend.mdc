@@ -1,0 +1,90 @@
+---
+description: Rust 量化内核（crates/core）专属规则 —— 分层依赖、并发、风控 fail-closed。
+globs: crates/core/**/*.rs
+alwaysApply: false
+---
+
+# Rust 内核规则
+
+> 适用于 `crates/core/**` 下所有 Rust 源码。
+
+## 一、分层依赖方向（`docs/CONTRACT.md` §1.1）
+
+```
+ipc → agent → risk → paper → store
+ipc → backtest → factor → data → store
+audit → store
+```
+
+- **下层不得调用上层**。`core/src/store` 是叶子，不依赖任何业务模块。
+- 违反时：编译期能发现就用 `pub(crate)` 收紧可见性，不能发现就用架构测试卡住。
+
+## 二、模块铁律
+
+| 编号 | 铁律 |
+|---|---|
+| D-1 | 只有 `core/src/risk` 可以判定意图是否可执行 |
+| D-2 | 只有 `core/src/paper` 与 `core/src/backtest` 可以写成交记录 |
+| D-3 | 只有 `core/src/audit` 可以写 `audit_log` |
+| D-4 | 只有 `core/src/data` 可以 spawn `westock` 进程 |
+| D-5 | 只有 `core/src/agent` 可以调用 LLM |
+| D-6 | 回测与模拟盘必须调用同一个 `execute_fill` |
+| D-7 | 只有 `core/src/store` 可以执行 SQL |
+| D-8 | 前端不得自行计算仓位、费用或风控判定结果 |
+| D-9 | 只有 `core/src/store` 可以写 `positions` |
+| D-10 | `core/src/data` 不得直接依赖 `core/src/agent` |
+
+## 三、并发铁律
+
+| 编号 | 铁律 |
+|---|---|
+| C-1 | 持有 `&mut Account` 的代码必须运行在单一执行上下文，不得跨线程共享可变引用 |
+| C-2 | LLM 请求必须用 `tokio::time::timeout` 包裹，禁止无超时 await |
+| C-3 | spawn `westock` 后必须能 kill 孤儿进程；父进程退出时子进程一并终止 |
+| C-4 | 写事务必须短小，禁止在事务内发起 LLM 或上游网络调用 |
+| C-5 | 回测任务持有全局信号量期间不得持有数据库连接 |
+
+并发上限：重任务（回测）1；数据采集 8（默认 4）；LLM 3；SQLite 写连接 1 / 读连接 4；事件队列 1024。
+
+## 四、fail-closed 规则（安全类异常必须中断）
+
+| 场景 | 行为 |
+|---|---|
+| 风控配置含关闭类字段 | 拒绝加载 + 告警 |
+| 风控阈值超出硬顶（单票 > 0.50） | 拒绝保存 + 保留原值 |
+| 审计写入失败 | 中止该决策的后续执行 |
+| 上游 schema 不符 | 中止该分片采集 |
+| LLM 返回无法解析 | 拒绝该意图 |
+| 意图理由未引用指标 | 拒绝意图 |
+| 意图引用未注册因子 | 拒绝意图 |
+| 磁盘空间低于阈值 | 停止新写入 + 明确报错 |
+| 路径越界 | 拒绝写入 |
+
+**禁止**：检测到异常仍执行并仅记录日志。
+
+## 五、强制不变量（每个写入点都要 assert）
+
+| 编号 | 断言 |
+|---|---|
+| V-1 | `available_qty + frozen_qty == total_qty` |
+| V-2 | `account.cash >= 0` |
+| V-3 | 订单不可从 `Rejected` 迁移到任何可成交状态 |
+| V-4 | 风控配置不存在布尔型"启用/禁用风控"字段 |
+| V-5 | 一个 session 对应且仅对应一个 snapshot_id 与一个 prompt_version |
+| V-6 | 每会话恰含 bull / bear / risk / aggregator 四条 role 记录 |
+| V-7 | 回测与模拟盘共用 `execute_fill` |
+| V-8 | `audit_log` 只增不改不删 |
+
+## 六、westock 调用规约
+
+- 必须走 `core/src/data::call_json`，必须带 `--json`。
+- 必须设超时（默认 30 秒，可配）。
+- 退出码非 0 / 输出非法 JSON / 字段缺失 → 映射为 `DataError`，**不得 panic**。
+- schema 错误时保留原始样本供诊断。
+
+## 七、数据访问规约
+
+- SQL 只在 `core/src/store`，一律参数化。
+- 写事务短小；事务内禁止网络调用。
+- 幂等键靠唯一索引在事务内检查，不靠先查后写。
+- 缓存分片用"临时文件 + 原子重命名"。

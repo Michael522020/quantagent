@@ -1,0 +1,98 @@
+---
+description: 原生层（native/ 的 C 与 C++）专属规则 —— ABI 边界、unsafe 面、热路径纪律。
+globs: native/**/*.{c,cpp,h,hpp}
+alwaysApply: false
+---
+
+# 原生层规则（C + C++）
+
+> 适用于 `native/**` 下所有 C / C++ 源码。**逐条对应 `docs/CONTRACT.md` §1.3 的 M-1 ~ M-10 铁律**，违反即回退。
+
+## 零、M 系列铁律速查（与 CONTRACT §1.3 一一对应）
+
+| 编号 | 铁律 | 违反后果 |
+|---|---|---|
+| **M-1** | `unsafe` 只允许出现在 `crates/core/src/ffi/` 内 | unsafe 扩散到业务模块后内存安全保证失效，风控「不可绕过」的基础崩塌 |
+| **M-2** | C ABI 层只暴露基础类型与不透明句柄 | ABI 随编译器/标准库版本变化，跨工具链移植失败 |
+| **M-3** | C++ 层禁止使用异常 | 异常跨 FFI 边界传播是未定义行为，进程可能直接崩溃 |
+| **M-4** | C++ 层热路径禁止动态分配 | 分配抖动造成信号延迟长尾，实测可致数十倍抖动 |
+| **M-5** | 纯 C 热路径函数由 C 层直接导出 | 多余的二次 FFI 跳转（52 ns/次）叠加到高频路径 |
+| **M-6** | Rust 侧必须校验 C/C++ 的每一个返回值 | 脏数据会流入因子计算，C++ 侧自检不能替代调用侧防御 |
+| **M-7** | 三层各自独立可测 | 一层的 bug 阻塞另一层验证，排障成本剧增 |
+| **M-8** | 禁止手写汇编实现核心逻辑 | 实测比 `-O3` 的 C++ 慢 2 倍；ABI 传参错误直接产出错误结果 |
+| **M-9** | C++ 运行时必须静态链接，不得外泄为运行时 DLL | 用户机器缺 DLL 导致 exe 无法启动，违反「无预装运行时」 |
+| **M-10** | Rust 与 C/C++ 工具链 ABI 必须统一 | 混链时链接失败或产生隐蔽的内存布局不一致 |
+
+## 一、ABI 边界（`include/quant_kernel.h`）
+
+- **头文件必须是纯 C**：只 include `<stddef.h>` / `<stdint.h>` / `<stdbool.h>`，禁止 include C++ 头。
+- 所有导出函数必须包在 `#ifdef __cplusplus extern "C" { ... }` 内。
+- **只暴露基础类型与不透明句柄**：`typedef struct QuantKernel QuantKernel;` 形式，调用方无从得知内部布局。
+- 禁止暴露：C++ 类、STL 容器、引用、智能指针、模板、默认参数、异常。
+- 参数与返回只用：`void*`、整数、浮点、句柄指针。
+
+## 二、C++ 实现层（`kernel/`）
+
+| 纪律 | 说明 |
+|---|---|
+| **禁止异常** | 一律用返回码（`0` 成功，负值错误）。异常跨 FFI 边界是未定义行为 |
+| **禁止 RTTI / dynamic_cast** | 减少体积，避免跨边界类型识别 |
+| **热路径禁止动态分配** | 预分配工作区并复用；`QuantKernel` 内持有 `std::vector` 容量 |
+| **错误必须全部检查** | 每个指针参数都要判空，每个索引都要判界 |
+| **数值结果必须可复现** | 禁止依赖未初始化内存；禁止依赖容器迭代顺序产生差异 |
+
+### 数值一致性要求
+
+- 每个数值函数**必须有一份等价的 Rust 参考实现**用于交叉验证（放 `crates/core/src/**/reference.rs`）。
+- 单测断言：C++ 层结果与 Rust 参考实现**逐位一致**（偏差 < 1e-12）。
+- 这不是重复劳动——它是防止 C++ 优化改变浮点语义的唯一可靠手段。
+
+## 三、C 接缝层（`shim/`）
+
+- 纯 C 编译（`gcc -std=c11`），禁止 C++ 特性。
+- 职责：① ABI 转发；② 纯 C 热路径函数（供 Rust 直接调用，避免二次 FFI 跳转）。
+- 纯 C 热路径函数**必须由 C 层直接导出**（`extern`），不要绕经 C++ 实现。
+
+## 四、跨语言调用纪律
+
+- **Rust 侧必须校验每一个 C/C++ 返回值**：长度、范围、错误码，一项都不能省。
+- 缓冲区约定：跨语言传递的 `double*` 长度必须由 Rust 侧记录并在每次调用前校验。
+- 不透明句柄的 Rust 封装必须实现 `Drop`（释放 native 资源）与 `Send`（若确需跨线程）。
+
+## 五、构建纪律
+
+- **工具链 ABI 必须统一**：Rust 与 C/C++ 同为 GNU 或同为 MSVC，禁止混链（否则链接失败或内存布局不一致）。
+- C++ 运行时（libstdc++ / libgcc）**必须静态链接**进最终产物，不得外泄为运行时 DLL 依赖。
+- `build.rs` 负责调 CMake；构建失败必须**中止**，不得静默回退到空实现。
+
+### Windows 下的 CMake 参数（本机已实测）
+
+```bash
+# 必须显式指定 MinGW 生成器与编译器，否则 CMake 会去找 MSVC 的 nmake 而失败
+cmake .. -G "MinGW Makefiles" \
+      -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+      -DCMAKE_BUILD_TYPE=Release
+```
+
+- Rust 侧用 `stable-x86_64-pc-windows-gnu` toolchain，与 MSYS2 的 `x86_64-w64-mingw32-g++` ABI 一致。
+- 链接参数：`-l static=stdc++ -l static=gcc -l static=gcc_eh`（静态化 C++ 运行时）。
+- MSVC 实际位于 `E:\Microsoft Visual Studio\18\Community`（**不在 C 盘默认路径**），查路径用 `vswhere.exe`。
+- **Windows SDK 完整位于 `E:\Windows Kits\10\`**（注册表 `KitsRoot10` 已指向该路径）。
+  ⚠️ C 盘默认路径 `C:\Program Files (x86)\Windows Kits\10\` **只剩历史残留的空壳目录**（仅 `UnionMetadata`）——**不要据此判断 SDK 缺失**，也不要在 C 盘再装一份。详见 `docs/research/WindowsSDK缺失诊断报告.md`。
+- 用 MSVC 编译时须手工构造 INCLUDE/LIB/PATH（等价 `vcvars64.bat`）：
+  ```
+  VC=E:\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025
+  SDK=E:\Windows Kits\10 ; VER=10.0.26100.0
+  INCLUDE=$VC\include;$SDK\Include\$VER\ucrt;$SDK\Include\$VER\um;$SDK\Include\$VER\shared
+  LIB=$VC\lib\x64;$SDK\Lib\$VER\ucrt\x64;$SDK\Lib\$VER\um\x64
+  ```
+
+## 六、禁止事项
+
+| 禁止 | 原因 |
+|---|---|
+| 手写汇编实现核心逻辑 | 实测比 `-O3` 的 C++ 慢 2 倍；ABI 传参错误直接产出错误结果 |
+| 在 ABI 头文件中 include C++ 头 | 破坏纯 C 属性，无法被 C 侧包含 |
+| 用 `new` 在热路径分配 | 分配抖动造成信号延迟长尾 |
+| 依赖 C++ 异常做错误处理 | 跨 FFI 传播是未定义行为 |
+| 在 ABI 层暴露结构体内部字段 | 破坏封装，布局一变即失效 |

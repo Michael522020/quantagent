@@ -1,0 +1,148 @@
+/* ============================================================
+ * 金融终端设计令牌 —— 唯一色值来源
+ * 对齐 docs/design/视觉设计规范.md
+ * 纪律：组件禁止写死色值，一律引用本文件的 CSS 变量
+ * ============================================================ */
+
+:root {
+  /* ---- 背景层 ---- */
+  --bg-base: #0b0e14;
+  --bg-surface: #131722;
+  --bg-elevated: #1b2130;
+  --bg-inset: #0e1219;
+
+  /* ---- 描边 ---- */
+  --border-subtle: #232a38;
+  --border-strong: #313a4d;
+
+  /* ---- 文本 ---- */
+  --text-primary: #e8ecf4;
+  --text-secondary: #9aa5b8;
+  --text-tertiary: #5c6779;
+  --text-inverse: #0b0e14;
+
+  /* ---- 涨跌（A 股：红涨绿跌）——仅用于涨跌语义 ---- */
+  --up: #f5465c;
+  --up-bg: #f5465c1a;
+  --down: #2ebd85;
+  --down-bg: #2ebd851a;
+  --flat: #8b94a7;
+
+  /* ---- 功能色 ---- */
+  --accent: #3d7eff;
+  --accent-hover: #5a91ff;
+  --warning: #f79009;
+  --danger: #f04438;
+  --success: #2ebd85;
+  --info: #5e9bff;
+  --ai: #a78bfa; /* AI / Agent 专属标识色 */
+
+  /* ---- 字体 ---- */
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+
+  /* ---- 字号 ---- */
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+
+  /* ---- 间距 ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* ---- 圆角 ---- */
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 所有数字等宽（AC-50） */
+.num,
+td.num,
+th.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  font-family: var(--font-mono);
+}
+
+/* 涨跌语义类 —— 双重编码（颜色 + 符号），不依赖颜色单独传达（AC-51） */
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.flat {
+  color: var(--flat);
+}
+
+button {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+button:hover:not(:disabled) {
+  background: var(--border-subtle);
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-inverse);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: var(--sp-2) var(--sp-3);
+}
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* 可访问性：键盘聚焦可见 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
