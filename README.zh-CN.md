@@ -1,5 +1,12 @@
 # 量化智投终端（QuantAgent）
 
+[![CI](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Michael522020/quantagent.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/tauri-2-blue.svg)](https://tauri.app/)
+[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+
 > **Windows 桌面端的沪深 A 股量化交易 Agent 工具**：本地数据采集 → 因子研究 → 事件驱动回测 → 多 Agent 决策 → 确定性风控 → 模拟盘 → 决策链审计回放，全部打包成一个 exe。
 
 

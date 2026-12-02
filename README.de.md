@@ -1,5 +1,12 @@
 # QuantAgent — Terminal für quantitatives Trading
 
+[![CI](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Michael522020/quantagent.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/tauri-2-blue.svg)](https://tauri.app/)
+[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+
 > **Ein Windows-Desktop-Agentenwerkzeug für quantitatives Trading an den A-Aktien in Shanghai und Shenzhen**: lokale Datenerhebung → Faktorresearch → ereignisgetriebenes Backtesting → Multi-Agent-Entscheidungen → deterministische Risikokontrolle → Paper Trading (simuliertes Trading) → vollständige Audit-Wiedergabe der Entscheidungskette, alles in einer einzigen ausführbaren Datei gebündelt.
 
 <div align="center">

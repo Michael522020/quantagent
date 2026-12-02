@@ -1,5 +1,12 @@
 # QuantAgent — 量化交易終端
 
+[![CI](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Michael522020/quantagent.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/tauri-2-blue.svg)](https://tauri.app/)
+[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+
 > **適用於滬深 A 股量化交易的 Windows 桌面版 Agent 工具**：本機資料蒐集 → 因子研究 → 事件驅動回測 → 多 Agent 決策 → 確定性風控 → 模擬盤 → 決策鏈稽核回放，全部打包成單一執行檔。
 
 <div align="center">

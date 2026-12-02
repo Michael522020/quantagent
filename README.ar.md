@@ -1,5 +1,12 @@
 # QuantAgent — منصة التداول الكمي
 
+[![CI](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Michael522020/quantagent.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/tauri-2-blue.svg)](https://tauri.app/)
+[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+
 > **أداة وكيل لسطح مكتب Windows للتداول الكمي على أسهم A في شنغهاي وشنتشن**: جمع البيانات محليًا → بحث العوامل → الاختبار الخلفي القائم على الأحداث → قرارات متعددة الوكلاء → إدارة مخاطر حتمية → التداول المحاكى → إعادة تشغيل سلسلة القرار الكاملة في التدقيق، كل ذلك مُجمَّع في ملف تنفيذي واحد.
 
 <div align="center">

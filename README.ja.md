@@ -1,5 +1,12 @@
 # QuantAgent — 定量的取引ターミナル
 
+[![CI](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Michael522020/quantagent.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/tauri-2-blue.svg)](https://tauri.app/)
+[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+
 > **上海・深圳 A 株の定量的取引のための Windows デスクトップ Agent ツール**：ローカルデータ収集 → ファクター研究 → イベント駆動バックテスト → マルチ Agent 決定 → 決定論的リスク管理 → ペーパートレード → 決定チェーンの監査リプレイを、すべて 1 つの実行ファイルにパッケージしました。
 
 <div align="center">

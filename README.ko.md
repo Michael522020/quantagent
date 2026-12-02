@@ -1,5 +1,12 @@
 # QuantAgent — 양적 거래 터미널
 
+[![CI](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml/badge.svg)](https://github.com/Michael522020/quantagent/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Michael522020/quantagent.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![Tauri](https://img.shields.io/badge/tauri-2-blue.svg)](https://tauri.app/)
+[![Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey.svg)](https://github.com/Michael522020/quantagent/releases/latest)
+
 > **상하이·선전 A주를 대상으로 한 양적 거래용 Windows 데스크톱 Agent 도구**: 로컬 데이터 수집 → 팩터 리서치 → 이벤트 기반 백테스트 → 멀티 Agent 의사결정 → 결정론적 리스크 관리 → 모의 거래(페이퍼 트레이딩) → 전체 의사결정 체인 감사 재생, 모두 단일 실행 파일로 패키징.
 
 <div align="center">
