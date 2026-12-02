@@ -10,6 +10,15 @@
 #
 # 结果：Rust(host/target) + native C++ + 资源文件 全部 MSVC ABI 一致。
 
-# build.rs 通过 CMAKE_BIN 定位 CMake；固化绝对路径避免依赖各终端 PATH 差异。
-[env]
-CMAKE_BIN = "C:/tools/cmake-3.31.6-windows-x86_64/bin/cmake.exe"
+# build.rs 通过 CMAKE_BIN 定位 CMake。
+#
+# 这里**不固化绝对路径**：不同机器的 CMake 安装位置不同（CI runner、
+# 同事的开发机都未必一致），写死会导致换机器即构建失败。
+# build.rs 的取值优先级是：
+#   1) 环境变量 CMAKE_BIN（用户显式指定时生效）
+#   2) PATH 中的 cmake（默认行为）
+#
+# 需要指定特定版本时，在本机设置环境变量即可，无需改动本文件：
+#   setx CMAKE_BIN "D:/tools/cmake-3.31.6/bin/cmake.exe"
+#
+# 注意：本文件不要写死任何本机路径——仓库是公开的，且需要跨机器可构建。

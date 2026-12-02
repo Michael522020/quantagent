@@ -98,6 +98,71 @@ fn gnu_lib_dirs() -> Vec<PathBuf> {
     dirs
 }
 
+/// 定位 CMake 可执行文件。
+///
+/// 优先级：
+///   1. 环境变量 `CMAKE_BIN`（用户显式指定）
+///   2. PATH 中的 `cmake`（各机器最常见的情况）
+///   3. 常见安装目录探测（CMake 未加入 PATH 时兜底）
+///
+/// 之所以不在 `.cargo/config.toml` 里固化绝对路径：仓库是公开的，
+/// 写死本机路径会让 CI 与其他开发机必然失败（os error 3 / 找不到路径）。
+fn locate_cmake() -> String {
+    // 1) 显式指定
+    if let Ok(p) = env::var("CMAKE_BIN") {
+        if PathBuf::from(&p).exists() {
+            return p;
+        }
+        panic!(
+            "CMAKE_BIN 指向的路径不存在：{p}\n\
+             请修正该环境变量，或将其设为 PATH 中 cmake 的完整路径"
+        );
+    }
+
+    // 2) PATH 中的 cmake
+    if let Ok(path) = env::var("PATH") {
+        for dir in path.split(';') {
+            if dir.is_empty() {
+                continue;
+            }
+            let cand = PathBuf::from(dir).join("cmake.exe");
+            if cand.exists() {
+                return cand.display().to_string();
+            }
+        }
+    }
+
+    // 3) 常见安装位置兜底（含便携版目录写法）
+    let candidates = [
+        r"C:\Program Files\CMake\bin\cmake.exe",
+        r"C:\Program Files (x86)\CMake\bin\cmake.exe",
+        r"C:\tools\cmake\bin\cmake.exe",
+        r"D:\tools\CMake\bin\cmake.exe",
+    ];
+    for c in candidates {
+        if PathBuf::from(c).exists() {
+            return c.to_string();
+        }
+    }
+    // 便携版：<任意盘>/tools/cmake-3.*/bin/cmake.exe
+    for drive in ["C", "D", "E"] {
+        let tools = PathBuf::from(format!("{drive}:/tools"));
+        if let Ok(entries) = std::fs::read_dir(&tools) {
+            for e in entries.flatten() {
+                let cand = e.path().join("bin").join("cmake.exe");
+                if cand.exists() {
+                    return cand.display().to_string();
+                }
+            }
+        }
+    }
+
+    panic!(
+        "未找到 cmake。请安装 CMake 3.24+ 并加入 PATH，\n\
+         或设置环境变量 CMAKE_BIN 指向 cmake.exe 的完整路径"
+    );
+}
+
 fn main() {
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let native_dir = manifest_dir
@@ -109,7 +174,7 @@ fn main() {
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let build_dir = out_dir.join("native-build");
 
-    let cmake = env::var("CMAKE_BIN").unwrap_or_else(|_| "cmake".to_string());
+    let cmake = locate_cmake();
 
     // 1) 配置
     // --fresh：强制清空 CMake 缓存重新配置，避免 build.rs 源码/生成器逻辑
