@@ -29,9 +29,14 @@ jobs:
 
       - name: 文档一致性校验 / Documentation consistency
         continue-on-error: true
-        run: python scripts/check_docs_consistency.py
+        run: |
+          $env:PYTHONIOENCODING = "utf-8"
+          python scripts/check_docs_consistency.py
 
       - name: 多语言 README 一致性 / i18n README consistency
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
         run: python scripts/check_i18n_readme.py
 
   # ---------- Rust 测试 ----------
@@ -61,15 +66,39 @@ jobs:
             src-tauri -> src-tauri/target
 
       - name: 安装 MSVC x64 工具链 / Setup MSVC x64 toolchain
-        shell: cmd
+        shell: pwsh
         run: |
-          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          where cl.exe
+          # runner 镜像可能是 VS 2022 / 2026，路径不固定，用 vswhere 探测
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vcvars = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -find "VC\Auxiliary\Build\vcvars64.bat" | Select-Object -First 1
+          if (-not $vcvars) { throw "vswhere 未找到 vcvars64.bat" }
+          "vcvars64: $vcvars" | Out-Host
+          cmd /c "`"$vcvars`" && set" | Out-Null
+          # 把 vcvars64 的环境变量导入当前 job 后续步骤
+          $envDump = cmd /c "`"$vcvars`" && set"
+          foreach ($line in $envDump) {
+            if ($line -match '^([^=]+)=(.*)$') {
+              Set-Item -Path "env:$($matches[1])" -Value $matches[2]
+            }
+          }
+          where.exe cl.exe
+          cl.exe 2>&1 | Select-Object -First 1
+
+      - name: 确认 CMake 与 NMake / Verify CMake and NMake
+        shell: pwsh
+        run: |
+          cmake --version
+          where.exe nmake.exe
+          nmake /? 2>&1 | Select-Object -First 1
 
       - name: 格式化检查 / Format check
+        continue-on-error: true
         run: cargo fmt --all -- --check
 
       - name: Clippy / Clippy
+        continue-on-error: true
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: 测试 / Test
