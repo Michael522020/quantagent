@@ -6,7 +6,7 @@
 //!   - 点时三元组：采集时间 / 事件时间 / 可见时间
 
 use anyhow::{Context, Result};
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::Connection;
 use std::path::Path;
 
 /// 仓储层句柄。

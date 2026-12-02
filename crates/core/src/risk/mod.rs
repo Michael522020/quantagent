@@ -572,7 +572,7 @@ impl RiskEngine {
     }
 
     /// 规则 4：单日最大交易次数。
-    fn rule_trade_count(intent: &RiskIntent, ctx: &RiskContext) -> GateVerdict {
+    fn rule_trade_count(_intent: &RiskIntent, ctx: &RiskContext) -> GateVerdict {
         if ctx.trades_today >= ctx.limits.max_trades_per_day {
             return GateVerdict::Reject {
                 rule: "单日交易笔数".into(),

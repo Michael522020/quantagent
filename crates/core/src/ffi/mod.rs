@@ -28,6 +28,8 @@ extern "C" {
     fn qk_destroy(kernel: *mut QuantKernelOpaque);
     fn qk_buffer_create(n: usize) -> *mut QuantBufferOpaque;
     fn qk_buffer_destroy(buf: *mut QuantBufferOpaque);
+    // C ABI 契约的一部分（与 native/ 侧保持符号一致），Rust 侧暂未直接调用
+    #[allow(dead_code)]
     fn qk_buffer_len(buf: *const QuantBufferOpaque) -> usize;
     fn qk_buffer_data(buf: *mut QuantBufferOpaque) -> *mut c_double;
     fn qk_compute_factors(

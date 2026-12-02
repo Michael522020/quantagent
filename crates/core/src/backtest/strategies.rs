@@ -724,7 +724,7 @@ pub fn rs_percentiles(
     window: usize,
 ) -> BTreeMap<String, f64> {
     let mut gains: Vec<(String, f64)> = Vec::new();
-    for (sym, bars) in history {
+    for (sym, _bars) in history {
         let prior = prior_bars(history, sym, as_of);
         let c = closes(prior);
         if c.len() < window + 1 || window == 0 || c[0] <= 0.0 {
@@ -755,7 +755,7 @@ impl CanslimTechStrategy {
         // 退化为逐日对齐的池均值：用所有标的各自收盘序列按日期对齐太重，
         // 这里用「样本最多标的」作为代理并注释说明（M 因子降级口径）。
         let mut best: Option<(&String, usize)> = None;
-        for (sym, bars) in history {
+        for (sym, _bars) in history {
             let prior = prior_bars(history, sym, as_of);
             if best.map_or(true, |(_, l)| prior.len() > l) {
                 best = Some((sym, prior.len()));

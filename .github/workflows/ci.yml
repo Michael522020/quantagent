@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ---------- 文档一致性（最快，无需编译）----------
+  docs:
+    name: 文档与多语言校验 / Docs & i18n check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 文档一致性校验 / Documentation consistency
+        continue-on-error: true
+        run: python scripts/check_docs_consistency.py
+
+      - name: 多语言 README 一致性 / i18n README consistency
+        run: python scripts/check_i18n_readme.py
+
+  # ---------- Rust 测试 ----------
+  test:
+    name: Rust 测试 / Rust tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            src-tauri -> src-tauri/target
+
+      - name: 安装 MSVC x64 工具链 / Setup MSVC x64 toolchain
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          where cl.exe
+
+      - name: 格式化检查 / Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy / Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: 测试 / Test
+        run: cargo test --workspace
+
+  # ---------- 前端构建 ----------
+  frontend:
+    name: 前端构建 / Frontend build
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: node-${{ runner.os }}-
+
+      - name: 安装依赖 / Install dependencies
+        run: npm ci
+
+      - name: 类型检查 + 构建 / Type-check and build
+        run: npm run build

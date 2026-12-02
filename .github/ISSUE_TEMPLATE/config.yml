@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 讨论区 / Discussions
+    url: https://github.com/Michael522020/quantagent/discussions
+    about: 使用问答、想法交流 / Q&A and idea exchange
+  - name: 文档 / Documentation
+    url: https://github.com/Michael522020/quantagent#documentation-map
+    about: 先查文档，可能已有答案 / Check the docs first — the answer may already be there

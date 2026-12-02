@@ -411,7 +411,7 @@ mod dpapi {
         ) -> i32;
     }
 
-    /// 释放 DPAPI 分配的内存。
+    // 释放 DPAPI 分配的内存。
     #[link(name = "kernel32")]
     extern "system" {
         fn LocalFree(h_mem: *mut c_void) -> *mut c_void;

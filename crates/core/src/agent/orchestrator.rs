@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use crate::agent::llm::{ChatResponse, LlmClient, LlmError, Message};
+use crate::agent::llm::{LlmClient, LlmError, Message};
 
 /// Agent 角色。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -507,7 +507,7 @@ impl AgentOrchestrator {
         let low_signal_ratio = ratio < self.aggregate.signal_ratio_min;
 
         // 取置信度更高的方向
-        let (side, conf, intent) = if bull_conf >= bear_conf {
+        let (_side, conf, intent) = if bull_conf >= bear_conf {
             (
                 TradeSide::Buy,
                 bull_conf,
@@ -521,7 +521,7 @@ impl AgentOrchestrator {
             )
         };
 
-        let (mut side, mut weight, mut reasoning, mut cited) = match intent {
+        let (mut side, mut weight, mut reasoning, cited) = match intent {
             Some(i) => (i.side, i.target_weight, i.reasoning, i.cited_metrics),
             None => (
                 TradeSide::Hold,

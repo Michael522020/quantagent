@@ -1,0 +1,62 @@
+name: Bug 报告 / Bug report
+description: 报告一个可复现的缺陷 / Report a reproducible defect
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量提供可复现步骤，日志与截图能大幅加快定位。
+
+        Thank you for reporting! Please include reproduction steps, logs and
+        screenshots where possible — they speed up triage considerably.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象 / What happened
+      description: 期望行为与实际表现的差异 / How it differs from what you expected
+      placeholder: |
+        预期：回测在 sh600000 上产出成交
+        实际：六策略全部 0 成交
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 包含完整命令行 / Include the full command line
+      placeholder: |
+        1. quantagent sync sh600000 --start 2025-06-01 --end 2026-12-02
+        2. quantagent backtest sh600000 2025-06-01 2026-12-02 50000 --strategy all
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / Logs
+      description: 粘贴相关日志片段（请先移除其中的 API Key 等敏感信息）/ Paste relevant log output (strip any API keys first)
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境 / Environment
+      description: 操作系统、Rust 版本、应用版本 / OS, Rust version, app version
+      placeholder: Windows 11 x64 / rustc 1.100.0 / v0.1.0
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认 / Before submitting
+      options:
+        - label: 我已搜索过现有 issue，确认不是重复报告 / I searched existing issues and this is not a duplicate
+          required: false
+        - label: 我已移除日志中的敏感信息（API Key、账号等）/ I removed sensitive information from the logs
+          required: false
