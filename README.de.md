@@ -502,7 +502,8 @@ Icons werden von `python scripts/make_icon.py` erzeugt (1024×1024-Master) und a
 | `docs/design/视觉设计规范.md` | **Visuelle Spezifikation für Finanzterminals** (Palette / Typografie / Diagramme / Komponenten / Barrierefreiheit) | Bei der Umsetzung des Frontends |
 | `docs/research/WindowsSDK缺失诊断报告.md` | **Windows-SDK-Diagnosebericht** (Fazit: installiert, nicht fehlend) | Bei der Fehlersuche in der Toolchain |
 | `docs/research/实施交付报告_20261201.md` | **Lieferbericht** (M0~M2 + M4 Risiko, 91 Tests grün) | Verständnis des gelieferten Umfangs und bekannter Fehler |
-| `docs/research/实施交付报告_M3-M6_20261201.md` | **Lieferbericht M3~M6** (Schlüssel-Haupt-/Backup-Notfallschutz + sechs Ansichten + Audit, 138 Tests grün) | Verständnis des Umfangs und der Grenzen dieser Runde |
+| `docs/research/实施交付报告_M3-M6_20261201.md` | **Lieferbericht M3~M6** (Schlüssel-Haupt-/Backup-Notfallschutz + sechs Ansichten + Audit, 167 Tests grün) | Verständnis des Umfangs und der Grenzen dieser Runde |
+| `docs/research/测试报告.md` | **Testbericht — aktuelle Referenz** (167 Tests grün / End-to-End-Lauf der sechs Strategien / Upstream-Latenzmessungen / bekannte Grenzen) | Aktuelle Testzahlen und die neuesten Validierungsergebnisse prüfen |
 | `prompts/` | Cursor-Prompt-Satz (stufenweise, eigenständig kopierbar) | Bei der Umsetzung mit Cursor |
 | `.cursor/rules/` | Cursor-Dauerregeln (gemeinsame Randbedingungen) | Regeln gelten automatisch mit dem Code |
 | `bench/` | Performance-Benchmarks des Kernels (Rust / C++ / Assembler, reproduzierbar) | Prüfen der Zahlen in `PRD.md` §18.2 und §19.5A |
@@ -511,6 +512,9 @@ Icons werden von `python scripts/make_icon.py` erzeugt (1024×1024-Master) und a
 | `bench/mixed/` | **Dreischichtiger Prototyp** (C-ABI-Grenze + C++-Numerik + C-Hot-Path + Rust-Orchestrierung) | Prüfen des Schichten-Designs und des FFI-Overheads in `PRD.md` §18.2 |
 | `scripts/check_docs_consistency.py` | Konsistenzprüfer der Dokumentation (fünf Ebenen: Referenzen / Semantik / Zahlen / eindeutige Nummerierung / Nachvollziehbarkeit) | Einmal nach dem Bearbeiten der Dokumentation ausführen |
 | `scripts/audit_docs.py` | **Vollständiges Dokumentations-Audit** (Anzahl-Parität / Prompt-Referenzen / AC-Abdeckung / Regelkonsistenz / verbotene Wörter / strukturelle Vollständigkeit) | Einmal vor der Auslieferung ausführen |
+| `scripts/check_i18n_readme.py` | **i18n-README-Konsistenzprüfer** (Links / Struktur / Zahlen / Symbole über alle zehn Sprachversionen) | Nach jeder Änderung an einer `README.*.md` ausführen |
+
+> **Aktuelle Referenz: 167 Tests grün.** Die beiden Lieferberichte oben sind historische Momentaufnahmen früherer Meilensteine (91 Tests für M0~M2+M4, 167 für M3~M6) — `docs/research/测试报告.md` ist der maßgebliche Testbericht.
 
 ---
 

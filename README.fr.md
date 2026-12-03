@@ -502,7 +502,8 @@ Les icônes sont générées par `python scripts/make_icon.py` (image maître 10
 | `docs/design/视觉设计规范.md` | **Spécification visuelle du terminal financier** (palette / typographie / graphiques / composants / accessibilité) | Pendant l'implémentation du frontend |
 | `docs/research/WindowsSDK缺失诊断报告.md` | **Rapport de diagnostic du SDK Windows** (conclusion : installé, non manquant) | Lors du dépannage de la chaîne d'outils |
 | `docs/research/实施交付报告_20261201.md` | **Rapport de livraison** (M0~M2 + risque M4, 91 tests au vert) | Comprendre le périmètre livré et les défauts connus |
-| `docs/research/实施交付报告_M3-M6_20261201.md` | **Rapport de livraison M3~M6** (reprise après sinistre des clés + six vues + audit, 138 tests au vert) | Comprendre le périmètre de cette itération et les limites connues |
+| `docs/research/实施交付报告_M3-M6_20261201.md` | **Rapport de livraison M3~M6** (reprise après sinistre des clés + six vues + audit, 167 tests au vert) | Comprendre le périmètre de cette itération et les limites connues |
+| `docs/research/测试报告.md` | **Rapport de test — référence actuelle** (167 tests au vert / exécution bout-en-bout des six stratégies / mesures de latence amont / limites connues) | Vérifier les décomptes de tests et les derniers résultats de validation |
 | `prompts/` | Jeu de prompts Cursor (par étapes, copiables indépendamment) | Lors de l'implémentation avec Cursor |
 | `.cursor/rules/` | Règles Cursor toujours actives (contraintes communes) | Les règles s'appliquent automatiquement avec le code |
 | `bench/` | Benchmarks de performance du noyau (Rust / C++ / assembleur, reproductibles) | Vérifier les chiffres de `PRD.md` §18.2 et §19.5A |
@@ -511,6 +512,9 @@ Les icônes sont générées par `python scripts/make_icon.py` (image maître 10
 | `bench/mixed/` | **Prototype trilingue** (frontière C ABI + calcul C++ + chemin chaud C + orchestration Rust) | Vérifier la conception en couches et le surcoût FFI de `PRD.md` §18.2 |
 | `scripts/check_docs_consistency.py` | Vérificateur de cohérence documentaire (cinq couches : références / sémantique / chiffres / numérotation unique / traçabilité) | À exécuter une fois après la modification des documents |
 | `scripts/audit_docs.py` | **Audit complet de la documentation** (parité des effectifs / références aux prompts / couverture des AC / cohérence des règles / mots interdits / complétude structurelle) | À exécuter une fois avant la livraison |
+| `scripts/check_i18n_readme.py` | **Vérificateur de cohérence i18n des README** (liens / structure / nombres / symboles sur les dix versions linguistiques) | À exécuter après toute modification d'un `README.*.md` |
+
+> **Référence actuelle : 167 tests au vert.** Les deux rapports de livraison ci-dessus sont des instantanés historiques de jalons antérieurs (91 tests pour M0~M2+M4, 167 pour M3~M6) — `docs/research/测试报告.md` fait foi.
 
 ---
 

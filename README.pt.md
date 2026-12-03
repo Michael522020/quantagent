@@ -502,7 +502,8 @@ Os ícones são gerados por `python scripts/make_icon.py` (master 1024×1024) e 
 | `docs/design/视觉设计规范.md` | **Especificação visual de terminal financeiro** (paleta / tipografia / gráficos / componentes / acessibilidade) | Enquanto se implementa o frontend |
 | `docs/research/WindowsSDK缺失诊断报告.md` | **Relatório de diagnóstico do Windows SDK** (conclusão: instalado, não em falta) | Ao diagnosticar problemas da cadeia de ferramentas |
 | `docs/research/实施交付报告_20261201.md` | **Relatório de entrega** (M0~M2 + risco M4, 91 testes a passar) | Compreender o âmbito entregue e os defeitos conhecidos |
-| `docs/research/实施交付报告_M3-M6_20261201.md` | **Relatório de entrega M3~M6** (recuperação de desastres de chaves + seis vistas + auditoria, 138 testes a passar) | Compreender o âmbito desta ronda e os limites conhecidos |
+| `docs/research/实施交付报告_M3-M6_20261201.md` | **Relatório de entrega M3~M6** (recuperação de desastres de chaves + seis vistas + auditoria, 167 testes a passar) | Compreender o âmbito desta ronda e os limites conhecidos |
+| `docs/research/测试报告.md` | **Relatório de testes — referência atual** (167 testes a passar / execução ponta-a-ponta das seis estratégias / medições de latência do upstream / limites conhecidos) | Verificar as contagens de testes e os resultados de validação mais recentes |
 | `prompts/` | Conjunto de prompts do Cursor (por fases, copiáveis de forma independente) | Ao implementar com o Cursor |
 | `.cursor/rules/` | Regras sempre ativas do Cursor (restrições partilhadas) | As regras aplicam-se automaticamente com o código |
 | `bench/` | Benchmarks de desempenho do núcleo (Rust / C++ / assembly, reproduzíveis) | Verificar os números em `PRD.md` §18.2 e §19.5A |
@@ -511,6 +512,9 @@ Os ícones são gerados por `python scripts/make_icon.py` (master 1024×1024) e 
 | `bench/mixed/` | **Protótipo trilíngue** (fronteira C ABI + numerics C++ + hot path C + orquestração Rust) | Verificar o desenho em camadas e a sobrecarga de FFI em `PRD.md` §18.2 |
 | `scripts/check_docs_consistency.py` | Verificador de consistência da documentação (cinco camadas: referências / semântica / números / numeração única / rastreabilidade) | Executar uma vez depois de editar a documentação |
 | `scripts/audit_docs.py` | **Auditoria completa da documentação** (paridade de contagens / referências de prompts / cobertura de AC / consistência de regras / palavras proibidas / integridade estrutural) | Executar uma vez antes da entrega |
+| `scripts/check_i18n_readme.py` | **Verificador de coerência i18n dos README** (links / estrutura / números / símbolos nas dez versões linguísticas) | Executar após alterar qualquer `README.*.md` |
+
+> **Referência atual: 167 testes a passar.** Os dois relatórios de entrega acima são instantâneos históricos de marcos anteriores (91 testes para M0~M2+M4, 167 para M3~M6) — `docs/research/测试报告.md` é o relatório de testes vigente.
 
 ---
 

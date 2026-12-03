@@ -195,6 +195,33 @@ def main():
         else:
             print("  ✓ %-18s 全部保留" % fname)
 
+    # 10. 测试报告条目必须存在，且指向真实文件
+    print("\n[10] 测试报告条目与基线口径")
+    target = "docs/research/测试报告.md"
+    real = os.path.join(ROOT, target)
+    if not os.path.exists(real):
+        errors.append("测试报告文件不存在: %s" % target)
+        print("  ✗ %s 不存在" % target)
+    else:
+        print("  ✓ %s 存在" % target)
+    for fname, label in LANGS:
+        t = contents.get(fname)
+        if t is None:
+            continue
+        if target not in t:
+            errors.append("%s: 文档地图缺少测试报告条目" % fname)
+            print("  ✗ %-18s 缺少测试报告条目" % fname)
+            continue
+        # 过时的测试数口径不应再出现
+        stale = [s for s in ["138 tests", "138 个测试", "138 項測試", "138 テスト",
+                             "138 اختبار", "138 Tests", "138 pruebas", "138 testes",
+                             "138 テスト", "테스트 138"] if s in t]
+        if stale:
+            errors.append("%s: 残留过时测试数 %s" % (fname, stale))
+            print("  ✗ %-18s 残留过时数字 %s" % (fname, stale))
+        else:
+            print("  ✓ %-18s 条目存在，无过时数字" % fname)
+
     # 汇总
     print("\n" + "=" * 62)
     if errors:
